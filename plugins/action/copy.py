@@ -74,7 +74,9 @@ class ActionModule(UCodeActionBase):
         decrypted_source = source
         try:
             decrypted_source = self._loader.get_real_file(source, decrypt=decrypt)
-            tmp_dir = self._make_tmp_path()
+            # Reuse the remote tmpdir when one is already set, as UCodeActionBase does: template runs this action after
+            # its own run() has made one, and replacing it here leaves that one behind (#353).
+            tmp_dir = self._connection._shell.tmpdir or self._make_tmp_path()
             tmp_src = self._connection._shell.join_path(tmp_dir, "source")
             self._transfer_file(decrypted_source, tmp_src)
             self._fixup_perms2([tmp_src])

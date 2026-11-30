@@ -1,0 +1,34 @@
+---
+# Copyright (c) 2026 Shaun Eccles
+# GNU General Public License v3.0+ (see LICENSES/GPL-3.0-or-later.txt or https://www.gnu.org/licenses/gpl-3.0.txt)
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+- name: Count remote ansible-tmp-* directories before templating
+  ansible.builtin.raw: ls -d {{ ansible_remote_tmp | default('~/.ansible/tmp') }}/ansible-tmp-* 2>/dev/null | wc -l
+  changed_when: false
+  register: tmpdirs_before
+
+- name: Template a file, to check remote tmpdir cleanup
+  community.openwrt.template:
+    src: "tpl.j2"
+    dest: "/tmp/template_tmpdir.test"
+
+- name: Template it again, unchanged, to check remote tmpdir cleanup
+  community.openwrt.template:
+    src: "tpl.j2"
+    dest: "/tmp/template_tmpdir.test"
+
+- name: Count remote ansible-tmp-* directories after templating
+  ansible.builtin.raw: ls -d {{ ansible_remote_tmp | default('~/.ansible/tmp') }}/ansible-tmp-* 2>/dev/null | wc -l
+  changed_when: false
+  register: tmpdirs_after
+
+- name: Assert no remote ansible-tmp-* directory was left behind
+  ansible.builtin.assert:
+    that:
+      - tmpdirs_after.stdout | trim == tmpdirs_before.stdout | trim
+
+- name: Clean up the tmpdir test file
+  community.openwrt.file:
+    path: "/tmp/template_tmpdir.test"
+    state: absent

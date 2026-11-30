@@ -1,0 +1,2 @@
+bugfixes:
+  - template - stop leaving an empty ``ansible-tmp-*`` directory on the target for every task; ``copy`` now reuses the remote tmpdir the template action already made (https://github.com/ansible-collections/community.openwrt/issues/353).
