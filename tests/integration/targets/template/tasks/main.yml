@@ -83,3 +83,6 @@
   community.openwrt.file:
     path: "/tmp/template.test"
     state: absent
+
+- name: Remote tmpdir cleanup tests
+  ansible.builtin.include_tasks: tmpdir.yml
