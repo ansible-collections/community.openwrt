@@ -14,7 +14,7 @@ These policies become effective after the release of community.openwrt 1.0.0.
 
 ## Versioning
 
-- This collection uses [Semantic Versioning](https://semver.org/).
+- This collection uses [Semantic Versioning](https://semver.org/) in general, though the policies below bend its rules in a few places.
 - `galaxy.yml` in the `main` branch will always contain the `version` of the **next** major or minor release. It will be updated right after a release.
 - `version_added` needs to be used for every new feature and module/plugin, and needs to coincide with the next minor/major release version. (This will eventually be enforced by CI.)
 
@@ -46,8 +46,10 @@ The collection will release minor versions periodically, between major versions.
 - RMs aim to release approximately every two weeks.
 - RMs may skip a minor release if there were no user-facing features or bugfixes in the previous period.
 
-Upon releasing a minor version of community.openwrt *after a minor release of OpenWrt* itself, support is updated:
+Upon releasing a minor version of community.openwrt *after a service release of OpenWrt, or after an
+OpenWrt release line reaches End of Life*, support is updated:
 
+- **OpenWrt:** RMs may drop support for End of Life release lines, keeping at most one (the most recent one).
 - **ansible-core:** drop support for all versions that are End of Life.
 
 ### Patch versions
