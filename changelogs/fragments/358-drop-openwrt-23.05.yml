@@ -1,0 +1,2 @@
+removed_features:
+  - drop support for OpenWrt 23.05 (https://github.com/ansible-collections/community.openwrt/pull/358).
