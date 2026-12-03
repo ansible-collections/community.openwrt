@@ -218,8 +218,7 @@ Running them
 The session starts a container for each OpenWrt version in ``tests/molecule/openwrt.yml``,
 installs utest in it, and runs every test file under ``tests/ucode/``. utest is not part of
 OpenWrt: it comes from a third-party package feed, pinned by version and checksum in
-``UTEST_PACKAGES`` in ``noxfile.py``. A version without a package there is skipped, which
-currently means the unit tests run on 24.10 and 25.12 only.
+``UTEST_PACKAGES`` in ``noxfile.py``. A version without a package there is skipped.
 
 The session takes these options of its own:
 

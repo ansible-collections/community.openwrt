@@ -113,8 +113,7 @@ OpenWrt release; custom firmware builds that leave them out cannot run the modul
 
 The collection is currently tested against OpenWrt versions:
 
-- 23.05 ([EOL](https://forum.openwrt.org/t/openwrt-23-05-6-service-release/239506))
-- 24.10
+- 24.10 ([EOL](https://forum.openwrt.org/t/openwrt-24-10-8-service-release/252195))
 - 25.12
 
 Keep in mind that OpenWrt
