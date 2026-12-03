@@ -4,6 +4,29 @@ Community OpenWrt Release Notes
 
 .. contents:: Topics
 
+v1.12.0
+=======
+
+Release Summary
+---------------
+
+Regular release with a bugfix and a feature.
+
+Minor Changes
+-------------
+
+- lineinfile - replace the file atomically, so a failed write leaves the original file untouched (https://github.com/ansible-collections/community.openwrt/issues/349, https://github.com/ansible-collections/community.openwrt/pull/351).
+
+Bugfixes
+--------
+
+- template - stop leaving an empty ``ansible-tmp-*`` directory on the target for every task; ``copy`` now reuses the remote tmpdir the template action already made (https://github.com/ansible-collections/community.openwrt/issues/353, https://github.com/ansible-collections/community.openwrt/pull/355).
+
+New Modules
+-----------
+
+- community.openwrt.find - Return a list of files based on specific criteria on OpenWrt targets.
+
 v1.11.0
 =======
 
