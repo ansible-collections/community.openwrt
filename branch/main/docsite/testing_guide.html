@@ -350,8 +350,7 @@ covered by unit tests written in ucode with <a class="reference external" href="
 <p>The session starts a container for each OpenWrt version in <code class="docutils literal notranslate"><span class="pre">tests/molecule/openwrt.yml</span></code>,
 installs utest in it, and runs every test file under <code class="docutils literal notranslate"><span class="pre">tests/ucode/</span></code>. utest is not part of
 OpenWrt: it comes from a third-party package feed, pinned by version and checksum in
-<code class="docutils literal notranslate"><span class="pre">UTEST_PACKAGES</span></code> in <code class="docutils literal notranslate"><span class="pre">noxfile.py</span></code>. A version without a package there is skipped, which
-currently means the unit tests run on 24.10 and 25.12 only.</p>
+<code class="docutils literal notranslate"><span class="pre">UTEST_PACKAGES</span></code> in <code class="docutils literal notranslate"><span class="pre">noxfile.py</span></code>. A version without a package there is skipped.</p>
 <p>The session takes these options of its own:</p>
 <dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">--openwrt</span> <span class="pre">VERSION</span></code></dt><dd><p>Run against that version only. Repeatable.</p>
