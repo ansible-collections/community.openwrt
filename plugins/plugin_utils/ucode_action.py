@@ -54,11 +54,17 @@ class UCodeActionBase(ActionBase):
     def _run_ucode_module(self, module_name, module_args, task_vars):
         """Transfer a ucode module + module_utils, then run it via the ucode wrapper."""
         module_path = self._find_module_file(module_name)
+        util_paths = [self._find_module_util_script(name) for name in ["_basic"] + list(self.module_utils)]
 
         tmp_dir = self._connection._shell.tmpdir or self._make_tmp_path()
 
-        self._transfer_module_file(module_path, tmp_dir)
-        self._transfer_module_utils(tmp_dir)
+        join_path = self._connection._shell.join_path
+        remote_utils_dir = join_path(tmp_dir, "module_utils")
+        self._low_level_execute_command(f"mkdir -p '{remote_utils_dir}'")
+
+        files = [(module_path, join_path(tmp_dir, "module.uc"))]
+        files += [(util_path, join_path(remote_utils_dir, util_path.name)) for util_path in util_paths]
+        self._transfer_files(files)
 
         module_args["_openwrt_module_name"] = self._task.action
         return self._execute_module(
@@ -84,24 +90,16 @@ class UCodeActionBase(ActionBase):
             raise UCodeModuleNotFound(util_name, str(util_path))
         return util_path
 
-    def _transfer_module_file(self, module_path, tmp_dir):
-        """Transfer the module .uc file into the shared tmp dir under a fixed name."""
-        remote_module = self._connection._shell.join_path(tmp_dir, "module.uc")
-        self._transfer_and_fixup(module_path, remote_module)
+    def _transfer_files(self, files):
+        """Transfer (local, remote) file pairs, then make them readable by the become user, if needed.
 
-    def _transfer_module_utils(self, tmp_dir):
-        """Transfer _basic and any declared ucode module utils into <tmp_dir>/module_utils/."""
-        remote_utils_dir = self._connection._shell.join_path(tmp_dir, "module_utils")
-        self._low_level_execute_command(f"mkdir -p '{remote_utils_dir}'")
-        for util_name in ["_basic"] + list(self.module_utils):
-            util_path = self._find_module_util_script(util_name)
-            remote_util = self._connection._shell.join_path(remote_utils_dir, f"{util_name}.uc")
-            self._transfer_and_fixup(util_path, remote_util)
-
-    def _transfer_and_fixup(self, local_path, remote_path):
+        The scripts are only read by ucode, so they need no execute permission: unless become switches to an
+        unprivileged user, ``_fixup_perms2()`` does not touch the remote host at all.
+        """
         try:
-            self._transfer_file(str(local_path), remote_path)
-            self._fixup_perms2([remote_path])
+            for local_path, remote_path in files:
+                self._transfer_file(str(local_path), remote_path)
+            self._fixup_perms2([remote_path for local_path, remote_path in files], execute=False)
         except AnsibleConnectionFailure:
             raise
         except Exception as e:

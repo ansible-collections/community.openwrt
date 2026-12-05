@@ -30,6 +30,33 @@
         auto_remove: false
       loop: "{{ _platforms }}"
 
+    # netifd hangs trying to bridge the container's eth0, and every ubus call
+    # to network.* then times out: take eth0 out of the bridge and respawn it.
+    - name: Keep netifd away from the container network interface
+      community.docker.docker_container_exec:
+        container: "{{ item.name }}"
+        argv:
+          - /bin/sh
+          - -c
+          - |
+            wait_for() {
+                n=0
+                until "$@" >/dev/null 2>&1; do
+                    n=$((n + 1))
+                    [ "$n" -ge 60 ] && { echo "timed out waiting for: $*" >&2; exit 1; }
+                    sleep 1
+                done
+            }
+            wait_for ubus list network
+            for s in $(uci show network | sed -n 's/^network\.\([^.]*\)\.ports=.*/\1/p'); do
+                uci delete "network.$s.ports"
+            done
+            uci commit network
+            kill -9 "$(pidof netifd)"
+            /etc/init.d/network start
+            wait_for ubus -t 1 call network.interface.lan status
+      loop: "{{ _platforms }}"
+
     - name: Create inventory directory
       ansible.builtin.file:
         path: "{{ molecule_ephemeral_directory }}/inventory"

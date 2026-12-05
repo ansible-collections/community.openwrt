@@ -11,7 +11,7 @@
 - name: "Run a command with nohup"
   community.openwrt.nohup:
     cmd: touch /tmp/nohup-test.txt
-    delay: 10
+    delay: 8
   register: nohup_result
 
 - name: Assert nohup succeeded
@@ -25,13 +25,10 @@
   register: stat_result1
   failed_when: stat_result1.stat.exists
 
-- name: Wait 15 seconds
-  ansible.builtin.pause:
-    seconds: 15
-  delegate_to: localhost
-
 - name: Verify nohup command has executed
   community.openwrt.stat:
     path: /tmp/nohup-test.txt
   register: stat_result2
-  failed_when: not stat_result2.stat.exists
+  until: stat_result2.stat.exists
+  retries: 15
+  delay: 1
