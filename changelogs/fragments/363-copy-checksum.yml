@@ -1,0 +1,4 @@
+bugfixes:
+  - copy - return the documented ``checksum`` when the device can compute SHA1 (https://github.com/ansible-collections/community.openwrt/pull/363).
+minor_changes:
+  - stat - compute checksums with the ``ucode-mod-digest`` package when it is installed (https://github.com/ansible-collections/community.openwrt/pull/363).
