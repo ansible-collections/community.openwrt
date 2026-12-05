@@ -53,6 +53,7 @@
             done
             uci commit network
             kill -9 "$(pidof netifd)"
+            /etc/init.d/network start
             wait_for ubus -t 1 call network.interface.lan status
       loop: "{{ _platforms }}"
 
