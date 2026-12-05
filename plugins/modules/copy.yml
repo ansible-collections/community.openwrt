@@ -162,8 +162,11 @@ RETURN:
     type: str
     sample: 2a5aeecc61dc98c4d780b14b330e3282
   checksum:
-    description: SHA1 checksum of the source file.
-    returned: success
+    description:
+      - SHA1 checksum of the source file.
+      - Stock OpenWrt images cannot compute SHA1, so it is only returned when the device has the package C(ucode-mod-digest),
+        or one of the commands C(sha1sum) and C(openssl).
+    returned: success, when the device can compute SHA1
     type: str
     sample: 6e642bb8dd5c2e027bf21dd923337cbb4214f827
   backup_file:
