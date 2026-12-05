@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from unittest.mock import MagicMock, call
+from unittest.mock import MagicMock
 
 import pytest
 from ansible.errors import AnsibleConnectionFailure
@@ -94,6 +94,7 @@ def test_run_module_util_missing(action, mocker):
     result = action.run(task_vars={})
     assert result["failed"] is True
     assert result["msg"].startswith("Module script for myutil not found: ")
+    action._transfer_file.assert_not_called()
     action._execute_module.assert_not_called()
 
 
@@ -120,10 +121,10 @@ def test_run_transfers_declared_module_utils_in_order(action, path_exists):
     ]
 
 
-def test_run_fixes_perms_for_each_file(action, path_exists):
+def test_run_fixes_perms_once_without_execute(action, path_exists):
     action.module_utils = ["myutil"]
     action.run(task_vars={})
-    assert action._fixup_perms2.call_args_list == [call([p]) for p in _remote_paths(action)]
+    action._fixup_perms2.assert_called_once_with(_remote_paths(action), execute=False)
 
 
 def test_run_reuses_existing_tmpdir(action, path_exists):
@@ -140,13 +141,13 @@ def test_run_creates_tmpdir_when_unset(action, path_exists):
 
 
 @pytest.mark.parametrize("failing", ["_transfer_file", "_fixup_perms2"])
-def test_transfer_and_fixup_wraps_exception(action, failing):
+def test_transfer_files_wraps_exception(action, failing):
     original = OSError("connection lost")
     getattr(action, failing).side_effect = original
     with pytest.raises(
         UCodeModuleTransferFailed, match="^Failed to transfer module script: connection lost$"
     ) as exc_info:
-        action._transfer_and_fixup(Path("/local/mymod.uc"), f"{TMP_DIR}/module.uc")
+        action._transfer_files([(Path("/local/mymod.uc"), f"{TMP_DIR}/module.uc")])
     assert exc_info.value.__cause__ is original
 
 
