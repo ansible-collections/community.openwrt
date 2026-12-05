@@ -24,4 +24,5 @@
         name: "{{ item.name }}"
         state: absent
         auto_remove: true
+        force_kill: true
       loop: "{{ _platforms }}"
