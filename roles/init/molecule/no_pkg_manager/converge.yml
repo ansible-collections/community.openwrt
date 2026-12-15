@@ -6,21 +6,41 @@
   hosts: all
   gather_facts: false
   tasks:
-    - name: Block for init role (ssh failure)
+    # A full filesystem makes the module transfer fail, as in issue 250: the role must report that error.
+    - name: Fill up the tmpfs used as remote temporary directory
+      community.openwrt.command:
+        cmd: dd if=/dev/zero of=/dev/shm/filler bs=64k || true
+        uses_shell: true
+
+    - name: Block for init role (module transfer fails)
       block:
         - name: Invoke init role
           ansible.builtin.include_role:
             name: community.openwrt.init
           vars:
-            ansible_host: 192.168.255.255
+            openwrt_remote_tmp: /dev/shm
             openwrt_install_recommended_packages: false
+
+        - name: Fail if the role did not fail
+          ansible.builtin.fail:
+            msg: The init role should have failed to transfer its modules
       rescue:
-        - name: Assert role fails with the real connection error
+        - name: Assert role fails with the real transfer error
           ansible.builtin.assert:
             that:
               - ansible_failed_result is failed
               - >-
+                'No space left on device' in ansible_failed_result.msg
+              - >-
                 'Could not find package manager:' not in ansible_failed_result.msg
+      always:
+        # The role has set ansible_remote_tmp to the full tmpfs: raw transfers nothing there.
+        - name: Free the tmpfs
+          ansible.builtin.raw: rm -f /dev/shm/filler
+
+        - name: Restore the remote temporary directory
+          ansible.builtin.set_fact:
+            ansible_remote_tmp: /tmp
 
     - name: Remove package managers
       community.openwrt.command:
@@ -29,6 +49,10 @@
 
     - name: Block for init role (package manager is not there)
       block:
+        - name: Mark the role as not failed yet
+          ansible.builtin.set_fact:
+            _init_role_failed: false
+
         - name: Invoke init role
           ansible.builtin.include_role:
             name: community.openwrt.init
@@ -41,3 +65,12 @@
               - ansible_failed_result is failed
               - >-
                 'Could not find package manager:' in ansible_failed_result.msg
+
+        - name: Mark the role as failed
+          ansible.builtin.set_fact:
+            _init_role_failed: true
+      always:
+        - name: Assert the role failed
+          ansible.builtin.assert:
+            that:
+              - _init_role_failed
