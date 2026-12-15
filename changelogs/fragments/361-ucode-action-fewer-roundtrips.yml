@@ -1,2 +1,0 @@
-minor_changes:
-  - ucode_action plugin utils - run fewer commands on the remote host for each task (https://github.com/ansible-collections/community.openwrt/pull/361).

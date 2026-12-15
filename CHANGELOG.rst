@@ -4,6 +4,33 @@ Community OpenWrt Release Notes
 
 .. contents:: Topics
 
+v1.13.0
+=======
+
+Release Summary
+---------------
+
+Regular release with a bugfix and improvements.
+
+This release drops support for OpenWrt 23.05 and ansible-core 2.19.
+
+Minor Changes
+-------------
+
+- stat - compute checksums with the ``ucode-mod-digest`` package when it is installed (https://github.com/ansible-collections/community.openwrt/pull/363).
+- ucode_action plugin utils - run fewer commands on the remote host for each task (https://github.com/ansible-collections/community.openwrt/pull/361).
+
+Removed Features (previously deprecated)
+----------------------------------------
+
+- drop support for OpenWrt 23.05 (https://github.com/ansible-collections/community.openwrt/pull/358).
+- drop support for ansible-core 2.19 (https://github.com/ansible-collections/community.openwrt/pull/359).
+
+Bugfixes
+--------
+
+- copy - return the documented ``checksum`` when the device can compute SHA1 (https://github.com/ansible-collections/community.openwrt/pull/363).
+
 v1.12.0
 =======
 
