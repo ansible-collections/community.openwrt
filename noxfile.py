@@ -670,9 +670,12 @@ def roles(session: nox.Session):
         with session.chdir(role_dir):
             scenario_dirs = sorted(Path("molecule").glob(f"{scenarios}/"))
             if not scenario_dirs:
-                session.skip(
-                    f"""Cannot find scenario(s) in roles/{role}/molecule{f"/{'' if scenarios == '*' else scenarios}"}"""
-                )
+                where = f"""roles/{role}/molecule{f"/{'' if scenarios == '*' else scenarios}"}"""
+                # session.skip() ends the whole session: with all roles requested, move on to the next one.
+                if args.role:
+                    session.skip(f"Cannot find scenario(s) in {where}")
+                session.log(f"No scenario in {where}, skipping role {role}")
+                continue
 
             for scenario_dir in scenario_dirs:
                 scenario = scenario_dir.parts[1]
