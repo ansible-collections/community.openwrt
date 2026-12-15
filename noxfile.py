@@ -411,6 +411,11 @@ def _upstream_galaxy_version(session: nox.Session) -> str:
     return yaml.safe_load(galaxy.stdout)["version"]
 
 
+def _last_upstream_commit_touching(path: str) -> str:
+    cmd = ["git", "log", "-1", "--format=%H", "upstream/main", "--", path]
+    return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip()
+
+
 @nox.session(default=False)
 def release_process(session: nox.Session):
     """
@@ -467,6 +472,8 @@ def release_process(session: nox.Session):
 
     if _upstream_galaxy_version(session) == version:
         _do_bump_version(session, version, args.next_version)
+    bump_commit = _last_upstream_commit_touching("galaxy.yml")
+    _wait_for_runs(session, f"the workflows of {bump_commit} on main", bump_commit, "push", args)
 
     session.log(RELEASE_MANUAL_STEPS.format(version=version))
 
