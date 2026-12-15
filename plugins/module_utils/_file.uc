@@ -36,9 +36,25 @@ function have(module, cmd) {
     return known_commands[cmd];
 }
 
+// The ucode digest module, or null when the device lacks the optional package
+// ucode-mod-digest. require() raises on a missing module where import would
+// stop the whole module from compiling.
+function digest_module() {
+    try {
+        return require('digest');
+    }
+    catch (e) {
+        return null;
+    }
+}
+
 // The digest of a file as a hex string, computed with whichever tool the device
 // carries. An empty string means no digest could be taken.
 export function digest(module, alg, path) {
+    let hash_file = digest_module()?.[`${alg}_file`];
+    if (type(hash_file) == 'function')
+        return hash_file(path) ?? '';
+
     let cmd = `${alg}sum`;
 
     if (have(module, cmd)) {

@@ -14,6 +14,7 @@
     that:
       - copy_out is changed
       - copy_out.dest == remote_tmp_dir ~ "/test_copy_file.txt"
+      - copy_out.checksum is not defined or copy_out.checksum == "test content" | hash("sha1")
 
 - name: "Copy the same file again (should be idempotent)"
   community.openwrt.copy:

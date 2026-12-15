@@ -135,10 +135,13 @@ if (is_dir(src))
 
 // ---- main -----------------------------------------------------------------
 
+let checksum_src = digest(module, 'sha1', src);
 let md5sum_src = digest(module, 'md5', src);
 let md5sum_dest = '';
 
 result.update({ src: src, dest: dest });
+if (checksum_src != '')
+    result.update({ checksum: checksum_src });
 if (md5sum_src != '')
     result.update({ md5sum: md5sum_src });
 
