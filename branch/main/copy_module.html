@@ -476,7 +476,8 @@ To check whether it is installed, run <code class="code docutils literal notrans
 <a class="ansibleOptionLink" href="#return-checksum" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>SHA1 checksum of the source file.</p>
-<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success</p>
+<p>Stock OpenWrt images cannot compute SHA1, so it is only returned when the device has the package <code class="docutils literal notranslate"><span class="pre">ucode-mod-digest</span></code>, or one of the commands <code class="docutils literal notranslate"><span class="pre">sha1sum</span></code> and <code class="docutils literal notranslate"><span class="pre">openssl</span></code>.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> success, when the device can compute SHA1</p>
 <p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">&quot;6e642bb8dd5c2e027bf21dd923337cbb4214f827&quot;</span></code></p>
 </div></td>
 </tr>
