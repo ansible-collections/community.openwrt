@@ -42,6 +42,21 @@ on:  # yamllint disable-line rule:truthy
     branches:
       - main
       - stable-*
+    paths:
+      - .github/workflows/**
+      - .yamllint
+      - LICENSES/**
+      - REUSE.toml
+      - antsibull-nox.toml
+      - changelogs/**
+      - extensions/molecule/**
+      - meta/**
+      - noxfile.py
+      - plugins/**
+      - requirements-test.txt
+      - roles/**
+      - ruff.toml
+      - tests/**
   pull_request:
   # Run CI once per day (at 06:00 UTC)
   # This ensures that even if there haven't been commits that we are still

@@ -42,6 +42,7 @@ GALAXY_VERSION_URL_TPL = (
     "community/openwrt/versions/{version}/"
 )
 RUNS_OK = {"success", "skipped", "neutral"}
+CI_INITIAL_DELAY = 360
 RELEASE_MANUAL_STEPS = """\
 Release {version} is out. Remaining manual steps:
   - Announce in the Ansible forum (optional): https://forum.ansible.com
@@ -311,20 +312,39 @@ def _http_json(url: str):
         raise
 
 
-def _wait_for(session: nox.Session, what: str, probe, timeout: int, interval: int):
-    """Poll ``probe`` until it returns something other than None. Returns None on timeout."""
+def _clock_in(seconds: int) -> str:
+    return time.strftime("%H:%M:%S", time.localtime(time.time() + seconds))
+
+
+def _try_probe(session: nox.Session, what: str, probe):
+    try:
+        return probe()
+    except (OSError, ValueError, subprocess.CalledProcessError) as e:
+        session.warn(f"{what}: {e}")
+        return None
+
+
+def _wait_for(session: nox.Session, what: str, probe, timeout: int, interval: int, initial_delay: int = 0):
+    """
+    Poll ``probe`` until it returns something other than None. Returns None on timeout.
+
+    With ``initial_delay``, polling starts after that many seconds, unless a first check
+    (e.g. on a rerun) already has the result. ``timeout`` includes ``initial_delay``.
+    """
     deadline = time.monotonic() + timeout
+    if initial_delay:
+        result = _try_probe(session, what, probe)
+        if result is not None:
+            return result
+        session.log(f"Waiting for {what}, first check at {_clock_in(initial_delay)}...")
+        time.sleep(initial_delay)
     while True:
-        try:
-            result = probe()
-        except (OSError, ValueError, subprocess.CalledProcessError) as e:
-            session.warn(f"{what}: {e}")
-            result = None
+        result = _try_probe(session, what, probe)
         if result is not None:
             return result
         if time.monotonic() >= deadline:
             return None
-        session.log(f"Waiting for {what}...")
+        session.log(f"Waiting for {what}, next check at {_clock_in(interval)}...")
         time.sleep(interval)
 
 
@@ -347,10 +367,14 @@ def _failed_runs(runs: list[dict]) -> list[str] | None:
     return []
 
 
-def _wait_for_runs(session: nox.Session, what: str, commit: str, event: str | None, args) -> None:
+def _wait_for_runs(
+    session: nox.Session, what: str, commit: str, event: str | None, args, initial_delay: int = 0
+) -> None:
     query = ["run", "list", "-R", UPSTREAM, "--commit", commit, "--json", "status,conclusion,url"]
     query += ["--event", event] if event else []
-    failed = _wait_for(session, what, lambda: _failed_runs(_gh_json(*query)), args.timeout, args.interval)
+    failed = _wait_for(
+        session, what, lambda: _failed_runs(_gh_json(*query)), args.timeout, args.interval, initial_delay
+    )
     if failed is None:
         session.error(f"Timed out waiting for {what}")
     if failed:
@@ -401,16 +425,19 @@ def _galaxy_has(version: str) -> bool:
 
 
 def _github_release_exists(version: str) -> bool:
-    return (
-        subprocess.run(["gh", "release", "view", version, "-R", UPSTREAM], capture_output=True, check=True).returncode
-        == 0
-    )
+    cmd = ["gh", "release", "view", version, "-R", UPSTREAM]
+    return subprocess.run(cmd, capture_output=True, check=False).returncode == 0
 
 
 def _upstream_galaxy_version(session: nox.Session) -> str:
     session.run("git", "fetch", "upstream", "main", external=True, silent=True)
     galaxy = subprocess.run(["git", "show", "upstream/main:galaxy.yml"], capture_output=True, text=True, check=True)
     return yaml.safe_load(galaxy.stdout)["version"]
+
+
+def _last_upstream_commit_touching(path: str) -> str:
+    cmd = ["git", "log", "-1", "--format=%H", "upstream/main", "--", path]
+    return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip()
 
 
 @nox.session(default=False)
@@ -448,13 +475,15 @@ def release_process(session: nox.Session):
         _do_release(session, version)
         pr = _release_pr(version)
     if pr["state"] == "OPEN":
-        _wait_for_runs(session, f"the workflows of {pr['url']}", pr["headRefOid"], None, args)
+        _wait_for_runs(session, f"the workflows of {pr['url']}", pr["headRefOid"], None, args, CI_INITIAL_DELAY)
         session.run("gh", "pr", "merge", str(pr["number"]), "-R", UPSTREAM, "--squash", external=True)
         pr = _release_pr(version)
     merge_commit = pr["mergeCommit"]["oid"]
 
     if not _upstream_tag_exists(version):
-        _wait_for_runs(session, f"the workflows of {merge_commit} on main", merge_commit, "push", args)
+        _wait_for_runs(
+            session, f"the workflows of {merge_commit} on main", merge_commit, "push", args, CI_INITIAL_DELAY
+        )
         _do_tag(session, version, commit=merge_commit)
 
     if not _galaxy_has(version):
@@ -469,6 +498,8 @@ def release_process(session: nox.Session):
 
     if _upstream_galaxy_version(session) == version:
         _do_bump_version(session, version, args.next_version)
+    bump_commit = _last_upstream_commit_touching("galaxy.yml")
+    _wait_for_runs(session, f"the workflows of {bump_commit} on main", bump_commit, "push", args)
 
     session.log(RELEASE_MANUAL_STEPS.format(version=version))
 
