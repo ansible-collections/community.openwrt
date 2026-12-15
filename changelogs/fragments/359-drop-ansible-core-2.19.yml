@@ -1,2 +1,0 @@
-removed_features:
-  - drop support for ansible-core 2.19 (https://github.com/ansible-collections/community.openwrt/pull/359).

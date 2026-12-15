@@ -508,3 +508,27 @@ releases:
         name: find
         namespace: ''
     release_date: '2026-12-03'
+  1.13.0:
+    changes:
+      bugfixes:
+        - copy - return the documented ``checksum`` when the device can compute SHA1
+          (https://github.com/ansible-collections/community.openwrt/pull/363).
+      minor_changes:
+        - stat - compute checksums with the ``ucode-mod-digest`` package when it is
+          installed (https://github.com/ansible-collections/community.openwrt/pull/363).
+        - ucode_action plugin utils - run fewer commands on the remote host for each
+          task (https://github.com/ansible-collections/community.openwrt/pull/361).
+      release_summary: 'Regular release with a bugfix and improvements.
+
+
+        This release drops support for OpenWrt 23.05 and ansible-core 2.19.'
+      removed_features:
+        - drop support for OpenWrt 23.05 (https://github.com/ansible-collections/community.openwrt/pull/358).
+        - drop support for ansible-core 2.19 (https://github.com/ansible-collections/community.openwrt/pull/359).
+    fragments:
+      - 1.13.0.yml
+      - 358-drop-openwrt-23.05.yml
+      - 359-drop-ansible-core-2.19.yml
+      - 361-ucode-action-fewer-roundtrips.yml
+      - 363-copy-checksum.yml
+    release_date: '2026-12-15'
