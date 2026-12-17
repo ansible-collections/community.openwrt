@@ -14,7 +14,7 @@ These policies become effective after the release of community.openwrt 1.0.0.
 
 ## Versioning
 
-- This collection uses [Semantic Versioning](https://semver.org/), though the policies below bend its rules in one place.
+- This collection uses [Semantic Versioning](https://semver.org/), though the policies below bend its rules in one place: End of Life ansible-core versions are dropped in minor releases.
 - `galaxy.yml` in the `main` branch will always contain the `version` of the **next** major or minor release. It will be updated right after a release.
 - `version_added` needs to be used for every new feature and module/plugin, and needs to coincide with the next minor/major release version. (This will eventually be enforced by CI.)
 
