@@ -14,7 +14,7 @@ These policies become effective after the release of community.openwrt 1.0.0.
 
 ## Versioning
 
-- This collection uses [Semantic Versioning](https://semver.org/) in general, though the policies below bend its rules in a few places.
+- This collection uses [Semantic Versioning](https://semver.org/), though the policies below bend its rules in one place: End of Life ansible-core versions are dropped in minor releases.
 - `galaxy.yml` in the `main` branch will always contain the `version` of the **next** major or minor release. It will be updated right after a release.
 - `version_added` needs to be used for every new feature and module/plugin, and needs to coincide with the next minor/major release version. (This will eventually be enforced by CI.)
 
@@ -22,17 +22,19 @@ These policies become effective after the release of community.openwrt 1.0.0.
 
 ### Major versions
 
-The collection targets one major release per OpenWrt major cycle. In practice, that is approximately one
-major release per year, usually between two to four weeks after a new OpenWrt major release. Exact timing
-will be confirmed by RMs in the [Release History](https://github.com/ansible-collections/community.openwrt/issues/100)
-issue in GitHub.
+Major releases mark changes in the OpenWrt release lines supported by the collection. A major release of the
+collection follows each new OpenWrt major release, even if supporting it requires no breaking changes.
+
+Exact timing will be confirmed by RMs in the
+[Release History](https://github.com/ansible-collections/community.openwrt/issues/100) issue in GitHub.
 
 Upon releasing a major version, support is updated:
 
-- **OpenWrt:** support includes the currently Supported and Security Maintenance release lines, plus at most one
-  End of Life release line (the most recent one).
-  - If OpenWrt has a release candidate (rc) published for an upcoming release by the time of the community.openwrt release, it may or may not be supported by the collection, at the discretion of the RMs.
-    - If an `rc` version is included in the support, it will be replaced by the official release when available.
+- **OpenWrt:** support only the release lines supported by OpenWrt: add the new OpenWrt major release, and drop the
+  release lines that have reached End of Life.
+  - Release candidates (rc) of an upcoming OpenWrt major release may be added to the automated tests at any time,
+    including in minor releases, at the discretion of the RMs. This is testing only: the release line becomes
+    supported with the major release that follows its official release, which replaces the rc in the tests.
   - The automated tests use OpenWrt images with their full version number, including service release numbers (see below for the reference about their numbering scheme). The service number for those images will be updated to match the last available release, but that will happen on a best-effort basis. At any given time, the collection might be testing against one or two service releases prior to the latest one.
 - **ansible-core:** drop support for all versions that are End of Life.
 - **community.openwrt:** drop support for all previous major versions of the collection.
@@ -46,10 +48,10 @@ The collection will release minor versions periodically, between major versions.
 - RMs aim to release approximately every two weeks.
 - RMs may skip a minor release if there were no user-facing features or bugfixes in the previous period.
 
-Upon releasing a minor version of community.openwrt *after a service release of OpenWrt, or after an
-OpenWrt release line reaches End of Life*, support is updated:
+Upon releasing a minor version, support is updated:
 
-- **OpenWrt:** RMs may drop support for End of Life release lines, keeping at most one (the most recent one).
+- **OpenWrt:** no change; OpenWrt release lines are only added or dropped in major releases. Release candidates may
+  be added to the automated tests (see above).
 - **ansible-core:** drop support for all versions that are End of Life.
 
 ### Patch versions
@@ -107,7 +109,8 @@ The project has its own version numbering scheme, as stated in its [Release hist
 
 It typically rolls out one release (major version) per year, and a number of service releases as needed during the lifetime of that release. Historically, the actual release happens a number of months after that stable branch numbering.
 
-Per the project rules, there is always one release in the **Supported** status. There will be a release in the **Security Maintenance** status for a period of time, and the expected long list of **End of Life** releases.
+Per the project rules, only one stable release is supported at a time, until the next major release is published; all older releases are **End of Life**
+(see the [announcement](https://lists.openwrt.org/pipermail/openwrt-announce/2026-December/000091.html) of this policy).
 
 ### ansible-core
 

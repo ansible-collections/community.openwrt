@@ -116,9 +116,9 @@ The collection is currently tested against OpenWrt versions:
 - 25.12
 
 Keep in mind that OpenWrt
-[supports only two or three different release numbers](https://openwrt.org/docs/guide-developer/security#support_status).
-As defined in [Release and Maintenance](MAINTENANCE.md), whenever a major version of community.openwrt is released,
-the collection support allows only one EOL version of OpenWrt.
+[supports only one stable release at a time](https://openwrt.org/docs/guide-developer/security#support_status).
+As defined in [Release and Maintenance](MAINTENANCE.md), each major version of community.openwrt follows a new OpenWrt
+major release, and supports only the OpenWrt release lines supported by OpenWrt at that time.
 
 ### Testing Requirements
 
