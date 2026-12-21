@@ -1,4 +1,4 @@
 registry: ghcr.io
 versions:
-  - "25.12.6"
+  - "25.12.7"
   - "24.10.8"
