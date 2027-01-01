@@ -60,7 +60,7 @@ class UCodeActionBase(ActionBase):
 
         join_path = self._connection._shell.join_path
         remote_utils_dir = join_path(tmp_dir, "module_utils")
-        self._low_level_execute_command(f"mkdir -p '{remote_utils_dir}'")
+        self._low_level_execute_command(f"mkdir -p '{remote_utils_dir}'", sudoable=False)
 
         files = [(module_path, join_path(tmp_dir, "module.uc"))]
         files += [(util_path, join_path(remote_utils_dir, util_path.name)) for util_path in util_paths]
