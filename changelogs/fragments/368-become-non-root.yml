@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - ucode action plugins - fix permission error when using ``become`` with a non-root login user (https://github.com/ansible-collections/community.openwrt/issues/368).
